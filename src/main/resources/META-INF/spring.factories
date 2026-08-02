@@ -1,0 +1,1 @@
+org.springframework.boot.env.EnvironmentPostProcessor=p566.hoosierhub.server.configuration.DevEnvPropertySourcePostProcessor

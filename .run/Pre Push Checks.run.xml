@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Pre Push Checks" type="CompoundRunConfigurationType">
+    <toRun name="Run All Unit Tests" type="JUnit" />
+    <toRun name="server [jacoco:report,jacoco:check]" type="MavenRunConfiguration" />
+    <toRun name="server [pmd:check,pmd:cpd-check]" type="MavenRunConfiguration" />
+    <toRun name="server [spotless:apply]" type="MavenRunConfiguration" />
+    <method v="2" />
+  </configuration>
+</component>

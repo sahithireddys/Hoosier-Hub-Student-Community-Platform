@@ -1,0 +1,49 @@
+name: Java CI with Maven
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Validate code formatting
+        run: mvn spotless:check
+
+      - name: Build and package application by running tests
+        env:
+          DB_URI: ${{ secrets.DB_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          AZURE_STORAGE_CONTAINER_NAME: ${{ secrets.AZURE_STORAGE_CONTAINER_NAME }}
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+          AZURE_WEB_PUBSUB_HUB_NAME: ${{ secrets.AZURE_WEB_PUBSUB_HUB_NAME }}
+          AZURE_WEB_PUBSUB_CONNECTION_STRING: ${{ secrets.AZURE_WEB_PUBSUB_CONNECTION_STRING }}
+          NETWORK_CLIENT_HOST: ${{ secrets.NETWORK_CLIENT_HOST }}
+        run: mvn clean package
+
+      - name: Check code quality with Checkstyle
+        run: mvn checkstyle:check
+
+      - name: Check for code duplication and bugs with PMD
+        run: mvn pmd:check pmd:cpd-check
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            target/surefire-reports
+            target/site/jacoco
